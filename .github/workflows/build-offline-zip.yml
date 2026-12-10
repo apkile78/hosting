@@ -2,6 +2,19 @@ name: Build offline browser ZIP
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "sw.js"
+      - "cataclysm-tiles.*"
+      - "Terminus.ttf"
+      - "icon*.png"
+      - "favicon.ico"
+      - "error-overlay.js"
+      - "offline/**"
+      - "scripts/build-offline-zip.py"
+      - ".github/workflows/build-offline-zip.yml"
   push:
     branches: [main]
     paths:
