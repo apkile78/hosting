@@ -46,6 +46,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: CDDA-Offline-Windows
-          path: dist/CDDA-Offline-Windows.zip
+          path: dist/CDDA-Offline/
           if-no-files-found: error
           retention-days: 30
