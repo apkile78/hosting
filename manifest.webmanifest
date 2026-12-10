@@ -1,0 +1,14 @@
+{
+  "name": "Cataclysm DDA",
+  "short_name": "Cataclysm",
+  "description": "Cataclysm: Dark Days Ahead",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#18231c",
+  "theme_color": "#18231c",
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
