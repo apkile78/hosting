@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - "index.html"
+      - "game.html"
       - "sw.js"
       - "cataclysm-tiles.*"
       - "Terminus.ttf"
