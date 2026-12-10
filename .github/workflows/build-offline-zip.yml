@@ -1,0 +1,38 @@
+name: Build offline browser ZIP
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "sw.js"
+      - "cataclysm-tiles.*"
+      - "Terminus.ttf"
+      - "icon*.png"
+      - "favicon.ico"
+      - "error-overlay.js"
+      - "offline/**"
+      - "scripts/build-offline-zip.py"
+      - ".github/workflows/build-offline-zip.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out game files
+        uses: actions/checkout@v4
+
+      - name: Assemble self-contained ZIP
+        run: python3 scripts/build-offline-zip.py
+
+      - name: Upload offline ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: CDDA-Offline-Windows
+          path: dist/CDDA-Offline-Windows.zip
+          if-no-files-found: error
+          retention-days: 30
