@@ -47,12 +47,12 @@ def main() -> None:
 
     css_path = VENDOR / "fontawesome" / "css" / "all.min.css"
     css = download(FONT_CSS_URL, css_path).decode("utf-8")
-    font_urls = sorted(set(re.findall(r"url\((?:['\"])?(\.\./webfonts/[^)'\"]+)", css)))
+    font_urls = sorted(set(re.findall(r'''url\((?:['"])?(\.\./webfonts/[^)'"]+)''', css)))
     for raw_url in font_urls:
         filename = raw_url.split("/")[-1].split("?")[0]
         remote = "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.1/webfonts/" + filename
         download(remote, VENDOR / "fontawesome" / "webfonts" / filename)
-    css = re.sub(r"url\((['\"]?)\.\./webfonts/([^)'\"]+)(['\"]?)\)", r"url(../webfonts/\2)", css)
+    css = re.sub(r'''url\((['"]?)\.\./webfonts/([^)'"]+)(['"]?)\)''', r"url(../webfonts/\2)", css)
     css_path.write_text(css, encoding="utf-8")
 
     html_path = STAGE / "index.html"
