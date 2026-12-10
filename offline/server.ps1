@@ -1,11 +1,13 @@
 $ErrorActionPreference = "Stop"
-$root = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
-$identity = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($root))).Substring(0,12).ToLowerInvariant()
+$root = $PSScriptRoot
+if (-not (Test-Path (Join-Path $root "index.html"))) { $root = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path }
+$sha = [Security.Cryptography.SHA256]::Create()
+$hash = $sha.ComputeHash([Text.Encoding]::UTF8.GetBytes($root))
+$sha.Dispose()
+$identity = ([BitConverter]::ToString($hash)).Replace("-", "").Substring(0,12).ToLowerInvariant()
 $portFile = Join-Path $env:TEMP ("cdda-offline-" + $identity + ".port")
-$listener = $null
 $port = 8765
 
-# Reuse an already-running copy for this folder rather than starting duplicates.
 if (Test-Path $portFile) {
   $existingPort = [int](Get-Content $portFile -Raw)
   try {
@@ -15,15 +17,16 @@ if (Test-Path $portFile) {
 }
 
 for ($candidate = 8765; $candidate -le 8785; $candidate++) {
-  $test = [Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback, $candidate)
+  $test = New-Object Net.Sockets.TcpListener([Net.IPAddress]::Loopback, $candidate)
   try { $test.Start(); $test.Stop(); $port = $candidate; break } catch { try { $test.Stop() } catch {} }
 }
 
-$listener = [Net.HttpListener]::new()
+$listener = New-Object Net.HttpListener
 $listener.Prefixes.Add("http://127.0.0.1:$port/")
 try {
   $listener.Start()
 } catch {
+  Add-Type -AssemblyName System.Windows.Forms
   [Windows.Forms.MessageBox]::Show("Could not start the local game server. Try closing another copy of the game and launch again.", "Cataclysm Offline") | Out-Null
   exit 1
 }
