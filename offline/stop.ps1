@@ -1,6 +1,10 @@
 $ErrorActionPreference = "SilentlyContinue"
-$root = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
-$identity = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($root))).Substring(0,12).ToLowerInvariant()
+$root = $PSScriptRoot
+if (-not (Test-Path (Join-Path $root "index.html"))) { $root = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path }
+$sha = [Security.Cryptography.SHA256]::Create()
+$hash = $sha.ComputeHash([Text.Encoding]::UTF8.GetBytes($root))
+$sha.Dispose()
+$identity = ([BitConverter]::ToString($hash)).Replace("-", "").Substring(0,12).ToLowerInvariant()
 $portFile = Join-Path $env:TEMP ("cdda-offline-" + $identity + ".port")
 if (Test-Path $portFile) {
   $port = [int](Get-Content $portFile -Raw)
