@@ -48,6 +48,7 @@ def main() -> None:
     css_path = VENDOR / "fontawesome" / "css" / "all.min.css"
     css = download(FONT_CSS_URL, css_path).decode("utf-8")
     font_urls = sorted(set(re.findall(r'''url\((?:['"])?(\.\./webfonts/[^)'"]+)''', css)))
+    if not font_urls:
     for raw_url in font_urls:
         filename = raw_url.split("/")[-1].split("?")[0]
         remote = "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.1/webfonts/" + filename
@@ -67,6 +68,8 @@ def main() -> None:
         if remote not in html:
             raise SystemExit(f"Expected CDN reference not found in index.html: {remote}")
         html = html.replace(remote, local)
+    if "cdnjs.cloudflare.com" in html:
+        raise SystemExit("An external CDN reference remains in the packaged HTML.")
 
     # The local launcher serves files directly; a service worker would only duplicate
     # the 130+ MB game payload into browser storage and is not needed for offline play.
