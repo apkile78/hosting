@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Assemble a self-contained offline Windows ZIP from the checked-out game build."""
 from __future__ import annotations
-import hashlib
 import re
 import shutil
 import urllib.request
@@ -21,7 +20,7 @@ LIBRARIES = {
 FILES = [
     "index.html", "cataclysm-tiles.js", "cataclysm-tiles.wasm",
     "cataclysm-tiles.data", "cataclysm-tiles.data.js", "error-overlay.js",
-    "sw.js", "manifest.webmanifest", "Terminus.ttf", "favicon.ico",
+    "manifest.webmanifest", "Terminus.ttf", "favicon.ico",
     "icon.png", "icon-192.png", "BUILD_INFO.json",
 ]
 
@@ -68,25 +67,13 @@ def main() -> None:
         if remote not in html:
             raise SystemExit(f"Expected CDN reference not found in index.html: {remote}")
         html = html.replace(remote, local)
-    html_path.write_text(html, encoding="utf-8")
 
-    sw_path = STAGE / "sw.js"
-    sw = sw_path.read_text(encoding="utf-8")
-    cache_id = hashlib.sha256((STAGE / "BUILD_INFO.json").read_bytes()).hexdigest()[:12]
-    sw = re.sub(r'const CACHE_NAME = "[^"]+";', f'const CACHE_NAME = "cdda-offline-{cache_id}";', sw)
-    precache = [
-        '"./Terminus.ttf"',
-        '"./vendor/screenfull.min.js"',
-        '"./vendor/jszip.min.js"',
-        '"./vendor/FileSaver.min.js"',
-        '"./vendor/fontawesome/css/all.min.css"',
-    ]
-    precache += [f'"./vendor/fontawesome/webfonts/{p.name}"' for p in sorted((VENDOR / "fontawesome" / "webfonts").glob("*"))]
-    marker = '  "./icon-192.png"'
-    if marker not in sw:
-        raise SystemExit("Could not find service-worker precache insertion point.")
-    sw = sw.replace(marker, marker + ",\n  " + ",\n  ".join(precache))
-    sw_path.write_text(sw, encoding="utf-8")
+    # The local launcher serves files directly; a service worker would only duplicate
+    # the 130+ MB game payload into browser storage and is not needed for offline play.
+    html, removed = re.subn(r'<script>if\s*\("serviceWorker"\s+in\s+navigator\).*?</script>', "", html, count=1, flags=re.S)
+    if removed != 1:
+        raise SystemExit("Could not safely disable the hosted-PWA service-worker bootstrap.")
+    html_path.write_text(html, encoding="utf-8")
 
     shutil.copy2(ROOT / "offline" / "Start Game.vbs", STAGE / "Start Game.vbs")
     shutil.copy2(ROOT / "offline" / "Stop Game.vbs", STAGE / "Stop Game.vbs")
