@@ -1,7 +1,8 @@
 /* CDDA offline PWA + cross-origin isolation service worker. */
-const CACHE_NAME = "cdda-cache-20261209074242";
+const CACHE_NAME = "cdda-cache-launcher-20261210";
 const PRECACHE_URLS = [
   "./index.html",
+  "./game.html",
   "./cataclysm-tiles.js",
   "./cataclysm-tiles.wasm",
   "./cataclysm-tiles.data",
